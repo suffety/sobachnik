@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Альфа–Афиша</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      background: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .phone {
+      width: 375px;
+      height: 812px;
+      background: #ffffff;
+      border-radius: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12px;
+    }
+
+    .status-bar-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .app-header {
+      padding: 0 16px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn {
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .brand-pill {
+      margin-left: auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .order-title {
+      padding: 0 16px 12px;
+      font-weight: 600;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .divider {
+      height: 1px;
+      background: #f1f1f3;
+      margin: 0 16px;
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .section {
+      padding: 16px;
+    }
+
+    .event-title {
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .event-address {
+      font-size: 13px;
+      color: #8e8e93;
+    }
+
+    .label {
+      font-size: 12px;
+      color: #8e8e93;
+      margin-bottom: 4px;
+    }
+
+    .big-time {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .subtext {
+      font-size: 13px;
+      color: #8e8e93;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .row-between strong {
+      font-weight: 600;
+    }
+
+    .cashback {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .cashback-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff3b30;
+      margin-right: 6px;
+    }
+
+    .cashback-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .barcode-wrapper {
+      padding: 10px 30px 0;
+      text-align: center;
+    }
+
+    .barcode {
+      height: 120px;
+      margin-bottom: 8px;
+      background-image: repeating-linear-gradient(
+        to right,
+        #000 0,
+        #000 2px,
+        #fff 2px,
+        #fff 4px
+      );
+    }
+
+    .barcode-number {
+      font-size: 18px;
+      letter-spacing: 2px;
+    }
+
+    .buttons {
+      padding: 20px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: #000;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #f3f3f5;
+      color: #000;
+    }
+
+    .hint {
+      padding: 0 16px 90px;
+      font-size: 12px;
+      color: #8e8e93;
+      line-height: 1.4;
+    }
+
+    .hint a {
+      color: #007aff;
+      text-decoration: none;
+    }
+
+    .bottom-nav {
+      height: 70px;
+      border-top: 1px solid #f1f1f3;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      font-size: 10px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: #8e8e93;
+    }
+
+    .nav-item.active {
+      color: #000;
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1px solid #d1d1d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .nav-item.active .nav-icon {
+      border-color: #000;
+    }
+
+    /* Модалка */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 375px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px 16px 16px;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      border: none;
+      background: none;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-text {
+      font-size: 13px;
+      color: #6c6c70;
+      margin-bottom: 12px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e5e5ea;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .modal-error {
+      font-size: 12px;
+      color: #ff3b30;
+      min-height: 16px;
+      margin-bottom: 8px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      border: none;
+      background: #000;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Экран возврата */
+    .refund-screen {
+      padding-top: 8px;
+    }
+
+    .refund-header {
+      padding: 0 16px 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .refund-block {
+      margin: 0 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f5f5f7;
+      margin-bottom: 16px;
+    }
+
+    .refund-label {
+      font-size: 13px;
+      color: #8e8e93;
+      margin-bottom: 4px;
+    }
+
+    .refund-amount {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .refund-desc {
+      font-size: 13px;
+      color: #6c6c70;
+      line-height: 1.4;
+    }
+
+    .btn-link {
+      border: none;
+      background: none;
+      color: #007aff;
+      font-size: 14px;
+      padding: 0;
+      margin-left: 16px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <!-- Верхняя панель -->
+    <div class="status-bar">
+      <div>9:41</div>
+      <div class="status-bar-right">
+        <span>LTE</span>
+        <span>◉ 76%</span>
+      </div>
+    </div>
+
+    <!-- Шапка -->
+    <div class="app-header">
+      <div class="back-btn">‹</div>
+      <div class="order-title">Заказ №12345</div>
+      <div class="brand-pill">МГУ • Альфа</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="screen">
+      <!-- Экран билета -->
+      <div class="ticket-screen">
+        <div class="section">
+          <div class="event-title">Киновечер в «Каро 11 Октябрь»</div>
+          <div class="event-address">ул. Новый Арбат, 24</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="label">Во вторник, 30 декабря</div>
+          <div class="big-time">19:00</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+          <div class="row-between">
+            <strong>Билет №1</strong>
+          </div>
+          <div class="row-between">
+            <span>2 ряд, 10 место</span>
+            <span>2200 ₽</span>
+          </div>
+          <div class="row-between">
+            <span>Сервисный сбор</span>
+            <span>0 ₽</span>
+          </div>
+          <div class="row-between" style="margin-top:6px;">
+            <span class="label">Стоимость заказа</span>
+            <strong>2200 ₽</strong>
+          </div>
+
+          <div class="cashback">
+            <div class="cashback-left">
+              <div class="cashback-dot"></div>
+              <span>Кэшбэк</span>
+            </div>
+            <strong>220 ₽</strong>
+          </div>
+        </div>
+
+        <div class="barcode-wrapper">
+          <div class="barcode"></div>
+          <div class="barcode-number">1234567890</div>
+        </div>
+
+        <div class="buttons">
+          <button class="btn btn-primary" id="saveTicketBtn">Сохранить билет</button>
+          <button class="btn btn-secondary" id="refundBtn">Вернуть билет</button>
+        </div>
+
+        <div class="hint">
+          Перед тем как отправить билет на возврат, прочитайте
+          <a href="#">правила возврата</a>
+        </div>
+      </div>
+
+      <!-- Экран возврата -->
+      <div class="refund-screen hidden" id="refundScreen">
+        <div class="refund-header">Возврат билета</div>
+        <div class="refund-block">
+          <div class="refund-label">Сумма к возврату</div>
+          <div class="refund-amount" id="refundAmount">0 ₽</div>
+          <div class="refund-desc">
+            Мы рассчитали сумму возврата на основе введённого числа.
+            Деньги вернутся на вашу карту в течение 5 рабочих дней.
+          </div>
+        </div>
+
+        <div class="section" style="padding-top:4px;">
+          <div class="label">Билет</div>
+          <div class="row-between" style="margin-bottom:2px;">
+            <span>Киновечер в «Каро 11 Октябрь»</span>
+          </div>
+          <div class="subtext">Заказ №12345 • 2 ряд, 10 место • 30 декабря, 19:00</div>
+        </div>
+
+        <div class="buttons" style="padding-top:16px;">
+          <button class="btn btn-primary">Подтвердить возврат</button>
+          <button class="btn btn-secondary" id="backToTicket">Отменить</button>
+        </div>
+        <button class="btn-link" id="changeAmount">Изменить сумму</button>
+      </div>
+    </div>
+
+    <!-- Нижняя навигация -->
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">⌂</div>
+        <span>Главный</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">₽</div>
+        <span>Платежи</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">♡</div>
+        <span>Выгода</span>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon">🕒</div>
+        <span>История</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">✉︎</div>
+        <span>Чаты</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно ввода цифры -->
+  <div class="modal-backdrop hidden" id="amountModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Сохранить билет</div>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <p class="modal-text">
+        Введите число — на его основе мы покажем экран возврата
+        денег (например, сумму, которую хотите вернуть).
+      </p>
+      <input
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        class="modal-input"
+        id="amountInput"
+        placeholder="Например, 2200"
+      />
+      <div class="modal-error" id="modalError"></div>
+      <button class="modal-btn" id="applyAmount">Продолжить</button>
+    </div>
+  </div>
+
+  <script>
+    const saveTicketBtn = document.getElementById("saveTicketBtn");
+    const refundBtn = document.getElementById("refundBtn");
+    const amountModal = document.getElementById("amountModal");
+    const closeModal = document.getElementById("closeModal");
+    const applyAmount = document.getElementById("applyAmount");
+    const amountInput = document.getElementById("amountInput");
+    const modalError = document.getElementById("modalError");
+    const refundScreen = document.getElementById("refundScreen");
+    const refundAmount = document.getElementById("refundAmount");
+    const backToTicket = document.getElementById("backToTicket");
+    const changeAmount = document.getElementById("changeAmount");
+
+    const ticketScreen = document.querySelector(".ticket-screen");
+
+    // открыть модалку по "Сохранить билет"
+    saveTicketBtn.addEventListener("click", () => {
+      amountInput.value = "";
+      modalError.textContent = "";
+      amountModal.classList.remove("hidden");
+      amountInput.focus();
+    });
+
+    // кнопка "Вернуть билет" просто открывает тот же сценарий
+    refundBtn.addEventListener("click", () => {
+      amountInput.value = "";
+      modalError.textContent = "";
+      amountModal.classList.remove("hidden");
+      amountInput.focus();
+    });
+
+    // закрыть модалку
+    closeModal.addEventListener("click", () => {
+      amountModal.classList.add("hidden");
+    });
+
+    amountModal.addEventListener("click", (e) => {
+      if (e.target === amountModal) {
+        amountModal.classList.add("hidden");
+      }
+    });
+
+    // применить введённое число и перейти на экран возврата
+    applyAmount.addEventListener("click", () => {
+      const raw = amountInput.value.trim();
+      const digitsOnly = raw.replace(/\D/g, "");
+
+      if (!digitsOnly) {
+        modalError.textContent = "Введите, пожалуйста, число.";
+        return;
+      }
+
+      const num = Number(digitsOnly);
+      if (Number.isNaN(num) || num <= 0) {
+        modalError.textContent = "Число должно быть больше нуля.";
+        return;
+      }
+
+      refundAmount.textContent = num.toLocaleString("ru-RU") + " ₽";
+
+      amountModal.classList.add("hidden");
+      ticketScreen.classList.add("hidden");
+      refundScreen.classList.remove("hidden");
+    });
+
+    // вернуться к билету
+    backToTicket.addEventListener("click", () => {
+      refundScreen.classList.add("hidden");
+      ticketScreen.classList.remove("hidden");
+    });
+
+    // изменить сумму — снова открыть модалку
+    changeAmount.addEventListener("click", () => {
+      amountModal.classList.remove("hidden");
+      modalError.textContent = "";
+      amountInput.focus();
+    });
+  </script>
+</body>
+</html>
